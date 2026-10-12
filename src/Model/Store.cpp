@@ -114,6 +114,10 @@ namespace WordPlay {
         return count;
     }
 
+    Size Store::sessionLength(const Size available) const {
+        return config.maxCards > 0 ? std::min(available, static_cast<Size>(config.maxCards)) : available;
+    }
+
     bool Store::isHard(const std::string& key) const {
         const auto it = stats.find(key);
         return it != stats.end() && it->second.missed > 0 && it->second.missed >= it->second.correct;
@@ -127,6 +131,7 @@ namespace WordPlay {
         if (config.shuffle) {
             shuffleCards(deck);
         }
+        deck.resize(sessionLength(deck.size()));
         beginSession(std::move(deck));
         return true;
     }

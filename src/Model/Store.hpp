@@ -29,8 +29,9 @@ namespace WordPlay {
         int mode = static_cast<int>(GameMode::Mixed); // GameMode, kept as int for ImGui::RadioButton
         bool shuffle = true;
         bool hardOnly = false;
+        int maxCards = 0; // 0 = all available cards
 
-        VL_GENERATE_JSON_SERIALIZER_RELAXED(GameConfig, mode, shuffle, hardOnly)
+        VL_GENERATE_JSON_SERIALIZER_RELAXED(GameConfig, mode, shuffle, hardOnly, maxCards)
     };
 
     // The part of the Store that is persisted in the application settings.
@@ -62,6 +63,7 @@ namespace WordPlay {
 
         // Cards available with the current selection and config
         Size countCards() const;
+        Size sessionLength(Size available) const;
         bool isHard(const std::string& key) const;
 
         // Session

@@ -13,7 +13,9 @@ namespace WordPlay {
 
     namespace {
 
-        constexpr float ActionButtonHeight = 45.0f;
+        float actionButtonHeight() {
+            return Widgets::Scaled(45.0f);
+        }
 
         bool centeredButton(const char* label, const float width, const ImVec4* color = nullptr, const bool enabled = true) {
             ImGui::SetCursorPosX(ImGui::GetCursorPosX() + std::max(0.0f, (ImGui::GetContentRegionAvail().x - width) * 0.5f));
@@ -21,7 +23,7 @@ namespace WordPlay {
             if (color != nullptr) {
                 ImGui::PushStyleColor(ImGuiCol_Button, *color);
             }
-            const bool pressed = ImGui::Button(label, ImVec2(width, ActionButtonHeight * 0.8f));
+            const bool pressed = ImGui::Button(label, ImVec2(width, actionButtonHeight() * 0.8f));
             if (color != nullptr) {
                 ImGui::PopStyleColor();
             }
@@ -147,13 +149,25 @@ namespace WordPlay {
             ImGui::SetTooltip("Only words you missed at least as often as you got right");
         }
 
-        ImGui::Separator();
+        ImGui::SeparatorText("Length");
         const Size cards = m_Store.countCards();
-        ImGui::Text("%zu card(s) from %zu selected list(s)", cards, m_Store.selectedCount());
+        if (cards > 0) {
+            int length = static_cast<int>(m_Store.sessionLength(cards));
+            ImGui::SetNextItemWidth(-FLT_MIN);
+            if (ImGui::SliderInt("##Length", &length, 1, static_cast<int>(cards), "%d cards")) {
+                config.maxCards = length >= static_cast<int>(cards) ? 0 : length;
+            }
+            if (ImGui::IsItemHovered()) {
+                ImGui::SetTooltip("Number of cards in a session. Ctrl+click to type a number.");
+            }
+        }
+
+        ImGui::Separator();
+        ImGui::Text("%zu card(s) available from %zu selected list(s)", cards, m_Store.selectedCount());
 
         ImGui::BeginDisabled(cards == 0);
         ImGui::PushStyleColor(ImGuiCol_Button, App::Styles::ColorGreen);
-        if (ImGui::Button(m_Store.session.active ? "Restart" : "Start", ImVec2(-FLT_MIN, ActionButtonHeight * 0.8f))) {
+        if (ImGui::Button(m_Store.session.active ? "Restart" : "Start", ImVec2(-FLT_MIN, actionButtonHeight() * 0.8f))) {
             m_Store.startSession();
         }
         ImGui::PopStyleColor();
@@ -221,16 +235,16 @@ namespace WordPlay {
         }
 
         const ImVec4 dim = ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled);
-        const float childHeight = std::max(80.0f, ImGui::GetContentRegionAvail().y - ActionButtonHeight - style.ItemSpacing.y);
+        const float childHeight = std::max(80.0f, ImGui::GetContentRegionAvail().y - actionButtonHeight() - style.ItemSpacing.y);
         if (ImGui::BeginChild("##Card", ImVec2(0.0f, childHeight), ImGuiChildFlags_Borders)) {
             ImGui::SetCursorPosY(ImGui::GetWindowHeight() * 0.15f);
             const char* directionLabel = card.direction == Direction::SpanishToEnglish
                 ? "Spanish -> English" : "English -> Spanish";
             Widgets::CenteredText(directionLabel, baseSize * 1.2f, &dim);
-            ImGui::Dummy(ImVec2(0.0f, baseSize * 1.5f));
+            ImGui::Dummy(ImVec2(0.0f, Widgets::Scaled(baseSize * 1.5f)));
 
             Widgets::CenteredText(card.prompt, baseSize * 3.0f);
-            ImGui::Dummy(ImVec2(0.0f, baseSize * 2.0f));
+            ImGui::Dummy(ImVec2(0.0f, Widgets::Scaled(baseSize * 2.0f)));
 
             if (session.revealed) {
                 Widgets::CenteredText(card.answer, baseSize * 3.0f, &App::Styles::ColorGreen);
@@ -243,19 +257,19 @@ namespace WordPlay {
         const float spacing = style.ItemSpacing.x;
         const float fullWidth = ImGui::GetContentRegionAvail().x;
         if (!session.revealed) {
-            if (ImGui::Button("Reveal (Space)", ImVec2(fullWidth, ActionButtonHeight))) {
+            if (ImGui::Button("Reveal (Space)", ImVec2(fullWidth, actionButtonHeight()))) {
                 m_Store.reveal();
             }
         } else {
             const float halfWidth = (fullWidth - spacing) * 0.5f;
             ImGui::PushStyleColor(ImGuiCol_Button, App::Styles::ColorRed);
-            if (ImGui::Button("Missed it (Left)", ImVec2(halfWidth, ActionButtonHeight))) {
+            if (ImGui::Button("Missed it (Left)", ImVec2(halfWidth, actionButtonHeight()))) {
                 m_Store.answer(false);
             }
             ImGui::PopStyleColor();
             ImGui::SameLine();
             ImGui::PushStyleColor(ImGuiCol_Button, App::Styles::ColorGreen);
-            if (ImGui::Button("Got it (Right)", ImVec2(halfWidth, ActionButtonHeight))) {
+            if (ImGui::Button("Got it (Right)", ImVec2(halfWidth, actionButtonHeight()))) {
                 m_Store.answer(true);
             }
             ImGui::PopStyleColor();
@@ -270,15 +284,15 @@ namespace WordPlay {
 
         ImGui::Dummy(ImVec2(0.0f, ImGui::GetContentRegionAvail().y * 0.05f));
         Widgets::CenteredText(session.ended ? "Session ended" : "Session complete", baseSize * 2.5f);
-        ImGui::Dummy(ImVec2(0.0f, baseSize));
+        ImGui::Dummy(ImVec2(0.0f, Widgets::Scaled(baseSize)));
 
         char line[96];
         std::snprintf(line, sizeof(line), "Correct: %zu    Missed: %zu    Accuracy: %zu%%",
                       session.correct, session.missed, accuracy);
         Widgets::CenteredText(line, baseSize * 1.5f);
-        ImGui::Dummy(ImVec2(0.0f, baseSize * 1.5f));
+        ImGui::Dummy(ImVec2(0.0f, Widgets::Scaled(baseSize * 1.5f)));
 
-        constexpr float buttonWidth = 280.0f;
+        const float buttonWidth = Widgets::Scaled(280.0f);
         if (centeredButton("Restart", buttonWidth, &App::Styles::ColorGreen)) {
             m_Store.startSession();
             return;

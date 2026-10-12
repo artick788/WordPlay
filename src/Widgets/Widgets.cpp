@@ -7,6 +7,10 @@
 
 namespace WordPlay::Widgets {
 
+    float Scaled(const float pixels) {
+        return pixels * ImGui::GetStyle().FontScaleDpi;
+    }
+
     void CenteredText(const std::string& text, const float fontSize, const ImVec4* color) {
         const float available = ImGui::GetContentRegionAvail().x;
 

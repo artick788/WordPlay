@@ -2,6 +2,7 @@
 #include <Ids.hpp>
 
 #include "StatsPopup.hpp"
+#include "../Widgets/Widgets.hpp"
 
 #include <algorithm>
 
@@ -42,12 +43,12 @@ namespace WordPlay {
 
         constexpr ImGuiTableFlags flags = ImGuiTableFlags_RowBg | ImGuiTableFlags_Borders |
                                           ImGuiTableFlags_ScrollY | ImGuiTableFlags_Resizable;
-        if (ImGui::BeginTable("##Stats", 4, flags, ImVec2(640.0f, 360.0f))) {
+        if (ImGui::BeginTable("##Stats", 4, flags, ImVec2(Widgets::Scaled(640.0f), Widgets::Scaled(360.0f)))) {
             ImGui::TableSetupScrollFreeze(0, 1);
             ImGui::TableSetupColumn("Word", ImGuiTableColumnFlags_WidthStretch);
-            ImGui::TableSetupColumn("Correct", ImGuiTableColumnFlags_WidthFixed, 70.0f);
-            ImGui::TableSetupColumn("Missed", ImGuiTableColumnFlags_WidthFixed, 70.0f);
-            ImGui::TableSetupColumn("Accuracy", ImGuiTableColumnFlags_WidthFixed, 80.0f);
+            ImGui::TableSetupColumn("Correct", ImGuiTableColumnFlags_WidthFixed, Widgets::Scaled(70.0f));
+            ImGui::TableSetupColumn("Missed", ImGuiTableColumnFlags_WidthFixed, Widgets::Scaled(70.0f));
+            ImGui::TableSetupColumn("Accuracy", ImGuiTableColumnFlags_WidthFixed, Widgets::Scaled(80.0f));
             ImGui::TableHeadersRow();
 
             ImGuiListClipper clipper;
