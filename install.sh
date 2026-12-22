@@ -1,15 +1,6 @@
-#!/bin/bash
-
+#!/usr/bin/env bash
+# Builds WordPlay and installs it as a .deb with apt, or in ~/.local with --user. See VelyraBuildUtils/README.md.
+set -euo pipefail
+cd "$(dirname "$0")"
 git submodule update --init --recursive
-
-# check if ninja is available, if so use it, otherwise fallback to default cmake build
-if command -v ninja &> /dev/null; then
-    echo "Ninja found, using it for build"
-    cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -G Ninja
-else
-    echo "Ninja not found, using default cmake build"
-    cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-fi
-
-cmake --build build --target WordPlay --parallel
-cmake --install build --prefix ~/.local
+exec VelyraBuildUtils/ci/install.sh "$@"

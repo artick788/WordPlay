@@ -1,0 +1,20 @@
+# Builds, tests and packages WordPlay. The steps are in the reusable workflow of VelyraBuildUtils, pinned to the
+# commit of the VelyraBuildUtils submodule: update both together.
+#
+# Every push and pull request is built and tested, and the .deb is uploaded as an artifact of the run. Pushing a tag
+# v* also publishes the .deb as a GitHub release:
+#   git tag v1.0.0 && git push origin v1.0.0
+name: Ubuntu
+
+on: [push, pull_request]
+
+# The release job publishes the .deb, a called workflow can only get the permissions its caller has
+permissions:
+  contents: write
+
+jobs:
+  app:
+    uses: VelyraEngine/VelyraBuildUtils/.github/workflows/app.yml@487f6696c8c194e045c24b5c3ab766da775d7c23 # Same commit as the VelyraBuildUtils submodule
+    with:
+      architectures: '["amd64"]' # '["amd64", "arm64"]' to also build for a Raspberry Pi
+      build-type: Release
